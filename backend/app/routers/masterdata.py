@@ -14,6 +14,7 @@ from ..access import require_writer
 from ..rackmount import check_mount, describe, pending_removal_device_ids, rack_conflicts
 from ..auth import Principal, current_principal, require_master_write
 from .catalog import check_cable_type
+from . import clusters
 from ..schemas import (CONTAINER_KINDS, DEVICE_STATUS, DEVICE_TYPES, LOCATION_KINDS, PORT_MEDIA, MoveIn, CableIn, DeviceIn,
                        LocationIn, ModelRef, PeerIn, PortBulkIn, PortGroup, PortIn, SiteIn)
 
@@ -221,6 +222,7 @@ def _location_and_children(location_id: int) -> list[int]:
 def _device_out(d: dict) -> dict:
     d["location_path"] = location_path(d["location_id"])
     d["port_count"] = db.row("SELECT COUNT(*) AS n FROM ports WHERE device_id = ?", (d["id"],))["n"]
+    clusters.cluster_info(d)
     return d
 
 

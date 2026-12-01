@@ -43,6 +43,36 @@
         <div v-if="canWrite" class="mt-3 text-right"><button :class="btnPrimary" @click="save">{{ $t('Speichern') }}</button></div>
       </div>
 
+      <div v-if="d.cluster_id || d.nodes.length || canWrite" :class="card" class="p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-3">{{ $t('Cluster') + ' ' }}<HelpHint :text="$t('Mehrere Geräte (Nodes), die logisch zusammengehören, z. B. ein HA-Paar. Jeder Node bleibt ein eigenes Gerät mit eigenen Ports, Kabeln und Rack-Platz.')" /></h2>
+        <p v-if="clusterErr" class="text-sm text-red-500 dark:text-red-400 mb-2">{{ clusterErr }}</p>
+        <p v-if="d.cluster_id" class="text-sm mb-2">{{ $t('Dieses Gerät ist') }} <b>{{ d.node_label || $t('Node') }}</b> {{ $t('des Clusters') }}
+          <router-link :to="`/devices/${d.cluster_id}`" class="text-ks-600 dark:text-ks-400 hover:underline font-medium">{{ d.cluster_name }}</router-link>.</p>
+        <p v-else-if="d.nodes.length" class="text-sm mb-2">{{ $t('Cluster-Kopf mit {n} weiteren Nodes:', { n: d.nodes.length }) }}</p>
+        <table v-if="clusterNodes.length > 1" class="w-full text-sm mb-3">
+          <thead><tr class="bg-slate-50 dark:bg-slate-700/40"><th :class="th">{{ $t('Node') }}</th><th :class="th">{{ $t('Gerät') }}</th><th :class="th">{{ $t('HE') }}</th><th :class="th">{{ $t('Status') }}</th></tr></thead>
+          <tbody><tr v-for="n in clusterNodes" :key="n.id" class="border-t border-slate-100 dark:border-slate-700" :class="n.id === d.id ? 'font-semibold' : ''">
+            <td :class="td">{{ n.node_label || '–' }}</td>
+            <td :class="td"><router-link v-if="n.id !== d.id" :to="`/devices/${n.id}`" class="text-ks-600 dark:text-ks-400 hover:underline">{{ n.hostname }}</router-link><span v-else>{{ n.hostname }}</span></td>
+            <td :class="td">{{ n.rack_position ? `${n.rack_position}–${n.rack_position + (n.height_u || 1) - 1}` : '–' }}</td>
+            <td :class="td">{{ n.status }}</td></tr></tbody>
+        </table>
+        <div v-if="canWrite" class="flex flex-wrap items-end gap-2">
+          <template v-if="d.cluster_id || d.nodes.length">
+            <div><label :class="lbl">{{ $t('Node-Bezeichnung') }}</label><input v-model="clusterLabel" :class="inp" maxlength="40" /></div>
+            <button :class="btnGhost" @click="saveCluster(d.cluster_id)">{{ $t('Bezeichnung speichern') }}</button>
+            <button v-if="d.cluster_id" :class="btnDanger" @click="saveCluster(null)">{{ $t('Aus Cluster lösen') }}</button>
+          </template>
+          <template v-else>
+            <div><label :class="lbl">{{ $t('Als Node zuordnen zu (Hostname suchen)') }}</label>
+              <input v-model="headQuery" :class="inp" :placeholder="$t('Hostname')" list="cluster-heads" @input="searchHeads" />
+              <datalist id="cluster-heads"><option v-for="h in headHits" :key="h.id" :value="h.hostname" /></datalist></div>
+            <div><label :class="lbl">{{ $t('Node-Bezeichnung') }}</label><input v-model="clusterLabel" :class="inp" maxlength="40" :placeholder="$t('Node 2')" /></div>
+            <button :class="btnPrimary" :disabled="!headPick" @click="assignCluster">{{ $t('Zuordnen') }}</button>
+          </template>
+        </div>
+      </div>
+
       <div :class="card" class="p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ $t('Ports ({n})', { n: d.ports.length }) }}</h2>
@@ -260,6 +290,33 @@ const form = reactive({})
 const error = ref(''), msg = ref(''), msgErr = ref(false), formError = ref('')
 const portForm = ref(null), bulk = ref(null), peer = ref(null), strecke = ref(null), autoRoute = ref(null)
 const cableWiz = ref(null)
+// Cluster: Nodes anzeigen, zuordnen, lösen
+const clusterErr = ref(''), clusterLabel = ref(''), headQuery = ref(''), headHits = ref([]), clusterHead = ref(null)
+const clusterNodes = computed(() => {
+  const dv = d.value
+  if (!dv) return []
+  const head = dv.cluster_id ? clusterHead.value : dv
+  if (!head) return []
+  return [{ id: head.id, hostname: head.hostname, node_label: head.node_label, rack_position: head.rack_position, height_u: head.height_u, status: head.status }, ...(head.nodes || [])]
+})
+const headPick = computed(() => headHits.value.find(h => h.hostname.toLowerCase() === headQuery.value.trim().toLowerCase()) || null)
+let headTimer = null
+function searchHeads() {
+  clearTimeout(headTimer)
+  headTimer = setTimeout(async () => {
+    const q = headQuery.value.trim()
+    if (q.length < 2) { headHits.value = []; return }
+    try { headHits.value = (await api.devices({ q, limit: 20 })).items.filter(h => h.id !== d.value.id && !h.cluster_id) } catch { headHits.value = [] }
+  }, 250)
+}
+async function saveCluster(clusterId) {
+  clusterErr.value = ''
+  try { await api.setCluster(d.value.id, { cluster_id: clusterId, node_label: clusterId === null ? '' : clusterLabel.value }); await load() } catch (e) { clusterErr.value = errText(e) }
+}
+async function assignCluster() {
+  clusterErr.value = ''
+  try { await api.setCluster(d.value.id, { cluster_id: headPick.value.id, node_label: clusterLabel.value }); headQuery.value = ''; headHits.value = []; await load() } catch (e) { clusterErr.value = errText(e) }
+}
 const hist = reactive({ open: false, port: null })
 const canReserve = hasRole('planer'), picked = ref(new Set()), resForm = ref(null), pathDlg = ref(null)
 const vlanDlg = ref(null), workplaceFor = ref(null), canPlan = hasRole('planer')
@@ -329,6 +386,8 @@ async function load() {
     d.value = await api.device(route.params.id)
     for (const k of FIELDS) form[k] = d.value[k]
     error.value = ''
+    clusterLabel.value = d.value.node_label || ''
+    clusterHead.value = d.value.cluster_id ? await api.device(d.value.cluster_id).catch(() => null) : null
     if (hist.port && !d.value.ports.some(p => p.id === hist.port.id)) hist.port = null
     trunks.value = TRUNK_TYPES.includes(d.value.type) && canSee('telephony') ? await api.sipTrunks({ device_id: d.value.id }).catch(() => []) : []
     numbers.value = canSee('telephony') ? await api.numbersOfDevice(d.value.id).catch(() => []) : []

@@ -2,6 +2,9 @@
 
 Format: `## <Version> – <Datum>`, darunter je Änderung eine Zeile `- Titel: Beschreibung`. Neueste Version zuerst. Wird in der Verwaltung unter „Releases“ angezeigt.
 
+## 0.24.0 – 2026-12-01
+- Cluster: mehrere Geräte (Nodes) lassen sich zu einem Cluster zusammenfassen, z. B. ein FortiGate-HA-Paar. Jeder Node bleibt ein eigenes Gerät mit eigenen Ports, Kabeln und Rack-Platz (auch in unterschiedlichen Racks). Auf der Geräteseite neuer Block „Cluster“ mit allen Nodes (Bezeichnung, HE, Status), Zuordnung per Hostname-Suche, Node-Bezeichnung und „Aus Cluster lösen“; in der Geräteliste steht unter dem Hostnamen der Cluster bzw. die Zahl der Nodes. Wird der Cluster-Kopf gelöscht, bleiben die Nodes als eigenständige Geräte erhalten. Änderung im Audit-Log.
+
 ## 0.23.0 – 2026-11-26
 - Telefonie, Rufnummernplan: neuer Reiter „Rufnummernplan“ unter Telefonie. Rufnummernblöcke (Präfix, Durchwahlbereich, optional feste Stellenzahl; je Standort, wahlweise zu einem SIP-Trunk, ohne Überschneidungen). Je Durchwahl frei, reserviert (mit Frist, abgelaufene markiert) oder vergeben an Person, Funktion, Sammelruf, Fax oder Sonderanschluss, optional mit Endgerät; „Nächste freie vergeben …“. Vergabe durch Planer und Administratoren des Standorts mit Audit-Log, Blöcke durch Administratoren. Schnellsuche nach Rufnummer (auch national geschrieben) und Inhaber, Rufnummern auf der Geräteseite des Telefons, Blöcke beim SIP-Trunk, CSV-Export (gesamt oder je Block mit freien Nummern).
 

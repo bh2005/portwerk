@@ -32,6 +32,8 @@
           <tr v-if="!items.length"><td colspan="8" class="px-3 py-6 text-center text-slate-400">{{ $t('Keine Geräte gefunden.') }}</td></tr>
           <tr v-for="d in items" :key="d.id" class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30">
             <td :class="td"><router-link :to="`/devices/${d.id}`" class="text-ks-600 dark:text-ks-400 hover:underline font-medium">{{ d.hostname }}</router-link>
+              <div v-if="d.cluster_id" class="text-[11px] text-slate-400">{{ d.node_label || $t('Node') }} · {{ $t('Cluster') }} {{ d.cluster_name }}</div>
+              <div v-else-if="d.nodes && d.nodes.length" class="text-[11px] text-slate-400">{{ $t('Cluster mit {n} Nodes', { n: d.nodes.length + 1 }) }}</div>
               <div v-if="d.former_hostname" class="text-[11px] text-slate-400">{{ $t('ehemals {name}', { name: d.former_hostname }) }}</div>
               <div v-else-if="d.planned_hostname" class="text-[11px] text-amber-600 dark:text-amber-400">{{ $t('wird nach dem Rückbau zu „{name}“', { name: d.planned_hostname }) }}</div></td>
             <td :class="td">{{ typeLabel(d.type) }}</td>
