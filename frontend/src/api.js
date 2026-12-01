@@ -109,6 +109,7 @@ export const api = {
   createDevice: b => post('/api/devices', b),
   updateDevice: (id, b) => put(`/api/devices/${id}`, b),
   deleteDevice: id => del(`/api/devices/${id}`),
+  setCluster:   (id, b) => put(`/api/devices/${id}/cluster`, b),
   createPort:   (did, b) => post(`/api/devices/${did}/ports`, b),
   bulkPorts:    (did, b) => post(`/api/devices/${did}/ports/bulk`, b),
   updatePort:   (id, b) => put(`/api/ports/${id}`, b),
