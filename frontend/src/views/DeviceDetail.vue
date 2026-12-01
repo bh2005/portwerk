@@ -30,6 +30,7 @@
             <label :class="lbl">{{ $t('Location') + ' ' }}<HelpHint :text="$t('Raum oder Rack des Geräts. Eine HE-Position ist nur in einem Rack möglich.')" /></label>
             <select v-model="form.location_id" :class="inp" :disabled="!canWrite"><option :value="null">{{ $t('(keine)') }}</option>
               <option v-for="l in locations" :key="l.id" :value="l.id">{{ l.path }}</option></select>
+            <router-link v-if="rackLink" :to="rackLink" class="inline-block mt-1.5 text-xs text-ks-600 dark:text-ks-400 hover:underline">{{ $t('Im Rack ansehen →') }}</router-link>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div><label :class="lbl">{{ $t('HE-Position') }}</label><input v-model.number="form.rack_position" type="number" min="1" :class="inp" :disabled="!canWrite" /></div>
@@ -290,6 +291,11 @@ const form = reactive({})
 const error = ref(''), msg = ref(''), msgErr = ref(false), formError = ref('')
 const portForm = ref(null), bulk = ref(null), peer = ref(null), strecke = ref(null), autoRoute = ref(null)
 const cableWiz = ref(null)
+// Sprung in die Rack-Ansicht, wenn das Gerät in einem Rack, Wandgehäuse oder Schaltschrank steht (Rack-Ansicht wählt Rack und Gerät)
+const rackLink = computed(() => {
+  const loc = locations.value.find(l => l.id === d.value?.location_id)
+  return loc && ['rack', 'wallrack', 'cabinet'].includes(loc.kind) ? { path: '/racks', query: { device: String(d.value.id) } } : null
+})
 // Cluster: Nodes anzeigen, zuordnen, lösen
 const clusterErr = ref(''), clusterLabel = ref(''), headQuery = ref(''), headHits = ref([]), clusterHead = ref(null)
 const clusterNodes = computed(() => {

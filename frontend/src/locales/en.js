@@ -1881,4 +1881,5 @@ export const en = {
   "Zuordnen": "Assign",
   "Node 2": "Node 2",
   "Cluster mit {n} Nodes": "Cluster with {n} nodes",
+  "Im Rack ansehen →": "View in rack →",
 }

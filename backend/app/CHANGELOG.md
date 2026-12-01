@@ -2,6 +2,9 @@
 
 Format: `## <Version> – <Datum>`, darunter je Änderung eine Zeile `- Titel: Beschreibung`. Neueste Version zuerst. Wird in der Verwaltung unter „Releases“ angezeigt.
 
+## 0.24.1 – 2026-12-01
+- Gerätedetail: unter „Location“ führt der Link „Im Rack ansehen →“ direkt in die Rack-Ansicht (Rack und Gerät sind dort vorgewählt), wenn das Gerät in einem Rack, Wandgehäuse oder Schaltschrank steht.
+
 ## 0.24.0 – 2026-12-01
 - Cluster: mehrere Geräte (Nodes) lassen sich zu einem Cluster zusammenfassen, z. B. ein FortiGate-HA-Paar. Jeder Node bleibt ein eigenes Gerät mit eigenen Ports, Kabeln und Rack-Platz (auch in unterschiedlichen Racks). Auf der Geräteseite neuer Block „Cluster“ mit allen Nodes (Bezeichnung, HE, Status), Zuordnung per Hostname-Suche, Node-Bezeichnung und „Aus Cluster lösen“; in der Geräteliste steht unter dem Hostnamen der Cluster bzw. die Zahl der Nodes. Wird der Cluster-Kopf gelöscht, bleiben die Nodes als eigenständige Geräte erhalten. Änderung im Audit-Log.
 
